@@ -723,7 +723,7 @@ exports.getSessionsList = async (req, res) => {
       sessions.map(async (s) => {
         const count = await Attendance.countDocuments({
           session: s._id,
-          status: { $in: ['Present', 'Late'] }
+          status: { $in: ['Present', 'Late', 'PRESENT', 'LATE'] }
         });
         const classSize = s.class_size || 30;
         return {

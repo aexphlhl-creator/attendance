@@ -253,12 +253,12 @@ const AdminSessions = () => {
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                     <span className="text-xs font-semibold" style={{ color: isDarkMode ? '#FFFFFF' : '#0F172A' }}>
-                      {s.unit?.code ? `${s.unit.code}: ` : ''}
-                      {s.unit?.name || 'Buổi học'}
+                      {(s.unit?.code || s.unitCode) ? `${s.unit?.code || s.unitCode}: ` : ''}
+                      {s.unit?.name || s.unitName || 'Buổi học'}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    {s.venue || 'Phòng học'} · Đã điểm danh: {s.attendees?.length || 0} học viên
+                    {s.venue || 'Phòng học'} · Đã điểm danh: {s.attendeesCount ?? s.attendees?.length ?? 0} học viên
                   </p>
                 </div>
 
