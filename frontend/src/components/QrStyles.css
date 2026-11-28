@@ -1,0 +1,640 @@
+.qr-scanner-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  max-height: 100vh;
+  padding: 20px;
+  background: var(--background);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.qr-scanner-card {
+  width: 100%;
+  max-width: 600px;
+  max-height: calc(100vh - 40px);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  overflow: auto;
+  border: none;
+  background: var(--card-bg);
+  display: flex;
+  flex-direction: column;
+}
+
+.qr-scanner-card .ant-card-head {
+  padding: 16px 24px;
+  border-bottom: none;
+  background: var(--card-head-bg);
+  color: var(--card-head-text);
+}
+
+.qr-scanner-card .ant-card-body {
+  padding: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.qr-video-container {
+  position: relative;
+  width: 100%;
+  height: 50vh;
+  max-height: 350px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  background-color: #000;
+}
+
+.qr-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.qr-box {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 70%;
+  height: 70%;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 10px;
+  box-shadow: 0 0 0 100vh rgba(0, 0, 0, 0.5);
+  z-index: 1;
+}
+
+.qr-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 80%;
+  height: 80%;
+  opacity: 0.2;
+  z-index: 0;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.6;
+  }
+}
+
+@keyframes scan {
+  0% {
+    top: 20%;
+    opacity: 0.2;
+  }
+
+  50% {
+    top: 80%;
+    opacity: 1;
+  }
+
+  100% {
+    top: 20%;
+    opacity: 0.2;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.qr-loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--loading-bg);
+  z-index: 3;
+  backdrop-filter: blur(4px);
+  color: white;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.qr-result {
+  margin: 10px 0;
+  padding: 10px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 4px;
+  word-break: break-all;
+}
+
+.scanning-instructions {
+  margin: 15px 0;
+  text-align: center;
+  width: 100%;
+  animation: fadeIn 0.5s ease-in;
+}
+
+.scanning-status {
+  margin: 15px 0;
+  text-align: center;
+  animation: pulse 2s infinite;
+}
+
+.corner-indicator {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: white;
+  z-index: 2;
+}
+
+.top-left {
+  top: 0;
+  left: 0;
+  border-top: 4px solid;
+  border-left: 4px solid;
+  border-top-left-radius: 8px;
+}
+
+.top-right {
+  top: 0;
+  right: 0;
+  border-top: 4px solid;
+  border-right: 4px solid;
+  border-top-right-radius: 8px;
+}
+
+.bottom-left {
+  bottom: 0;
+  left: 0;
+  border-bottom: 4px solid;
+  border-left: 4px solid;
+  border-bottom-left-radius: 8px;
+}
+
+.bottom-right {
+  bottom: 0;
+  right: 0;
+  border-bottom: 4px solid;
+  border-right: 4px solid;
+  border-bottom-right-radius: 8px;
+}
+
+.scanning-line {
+  position: absolute;
+  height: 2px;
+  width: 100%;
+  background-color: var(--secondary);
+  top: 50%;
+  animation: scan 2s linear infinite;
+}
+
+@keyframes shine {
+  0% {
+    transform: translateX(-100%) rotate(45deg);
+  }
+
+  20%,
+  100% {
+    transform: translateX(100%) rotate(45deg);
+  }
+}
+
+.qr-error-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(220, 53, 69, 0.8);
+  z-index: 3;
+  backdrop-filter: blur(4px);
+  color: white;
+}
+
+.qr-error-content {
+  padding: 15px;
+  text-align: center;
+}
+
+.qr-error-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background-color: white;
+  color: #dc3545;
+  font-size: 30px;
+  font-weight: bold;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto 15px;
+}
+
+.qr-result {
+  display: block;
+  margin-top: 16px;
+  font-size: 16px;
+  text-align: center;
+  color: var(--text-color);
+}
+
+.scanning-instructions {
+  text-align: center;
+  margin-bottom: 15px;
+  animation: fadeIn 0.5s ease-in;
+}
+
+.scanning-status {
+  text-align: center;
+  margin-top: 15px;
+  animation: pulse 2s infinite;
+}
+
+.corner-indicator {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: var(--secondary, #1890ff);
+  z-index: 10;
+}
+
+.top-left {
+  top: 20px;
+  left: 20px;
+  border-top: 3px solid;
+  border-left: 3px solid;
+}
+
+.top-right {
+  top: 20px;
+  right: 20px;
+  border-top: 3px solid;
+  border-right: 3px solid;
+}
+
+.bottom-left {
+  bottom: 20px;
+  left: 20px;
+  border-bottom: 3px solid;
+  border-left: 3px solid;
+}
+
+.bottom-right {
+  bottom: 20px;
+  right: 20px;
+  border-bottom: 3px solid;
+  border-right: 3px solid;
+}
+
+.scanning-line {
+  position: absolute;
+  height: 2px;
+  width: 100%;
+  background-color: var(--secondary, #1890ff);
+  z-index: 9;
+  top: 50%;
+  animation: scan 2s ease-in-out infinite;
+  box-shadow: 0 0 8px 2px rgba(24, 144, 255, 0.5);
+}
+
+/* Dark mode modal styling - improved */
+.dark-mode-modal .ant-modal-content {
+  background-color: var(--card-bg, #1f1f1f) !important;
+  color: #fff !important;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.dark-mode-modal .ant-modal-header {
+  background-color: var(--card-bg, #1f1f1f) !important;
+  border-bottom-color: #303030 !important;
+}
+
+.dark-mode-modal .ant-modal-title {
+  color: #fff !important;
+}
+
+.dark-mode-modal .ant-modal-body {
+  color: #fff !important;
+  background-color: var(--card-bg, #1f1f1f) !important;
+}
+
+.dark-mode-modal .ant-modal-footer {
+  border-top-color: #303030 !important;
+  background-color: var(--card-bg, #1f1f1f) !important;
+}
+
+/* Remove hardcoded button styles to use ThemeContext colors instead */
+/* .dark-mode-modal .ant-btn-default {
+  background-color: #303030 !important;
+  border-color: #454545 !important;
+  color: #fff !important;
+}
+
+.dark-mode-modal .ant-btn-primary {
+  background-color: var(--secondary) !important;
+  border-color: var(--secondary) !important;
+  color: #fff !important;
+} */
+
+.dark-mode-modal .ant-btn:hover {
+  opacity: 0.85;
+}
+
+.dark-mode-modal .ant-modal-close {
+  color: #fff !important;
+}
+
+.dark-mode-modal .ant-modal-close:hover {
+  color: #d9d9d9 !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .qr-box {
+    width: 200px;
+    height: 200px;
+  }
+
+  .qr-scanner-card {
+    max-width: 450px;
+  }
+}
+
+@media (max-width: 480px) {
+  .qr-box {
+    width: 150px;
+    height: 150px;
+  }
+
+  .qr-scanner-card {
+    max-width: 100%;
+    margin: 0 10px;
+  }
+
+  .ant-card-head {
+    padding: 12px 16px;
+  }
+}
+
+/* Large screen optimizations */
+@media (min-height: 900px) {
+  .qr-scanner-card {
+    height: auto;
+    max-height: 800px;
+  }
+
+  .qr-video-container {
+    max-height: 500px;
+  }
+}
+
+.rescan-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.rescan-button:after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(to bottom right,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.3) 50%,
+      rgba(255, 255, 255, 0) 100%);
+  transform: rotate(45deg);
+  animation: shine 2s infinite;
+}
+
+/* Improved error overlay styling */
+.qr-error-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(220, 53, 69, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  border-radius: 8px;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.qr-error-content {
+  text-align: center;
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.8);
+  border-radius: 12px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+  width: 80%;
+  max-width: 280px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.qr-error-icon {
+  font-size: 30px;
+  font-weight: bold;
+  height: 50px;
+  width: 50px;
+  line-height: 50px;
+  text-align: center;
+  border-radius: 50%;
+  background-color: #fff;
+  color: #dc3545;
+  margin: 0 auto 15px auto;
+  animation: pulse 2s infinite;
+}
+
+/* Improved alert styling */
+.qr-scanner-container .ant-alert {
+  margin-top: 24px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.qr-scanner-container .ant-alert-error {
+  border: none;
+  background-color: rgba(220, 53, 69, 0.1);
+}
+
+.qr-scanner-container .ant-alert-message {
+  font-weight: bold;
+  color: #dc3545;
+}
+
+.qr-scanner-container .ant-alert-description {
+  margin-top: 10px;
+}
+
+/* Remove the unnecessary scanner-error-overlay class */
+.scanner-error-overlay:after {
+  content: none;
+}
+
+/* Improved spacing for elements */
+.qr-scanner-container .ant-alert {
+  margin-top: 24px;
+  margin-bottom: 16px;
+}
+
+.processing-steps {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.step-indicators {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #d9d9d9;
+}
+
+.step-dot.active {
+  background-color: var(--secondary);
+  animation: bounce 1.5s infinite;
+}
+
+.step-dot:nth-child(2) {
+  animation-delay: 0.3s;
+}
+
+.step-dot:nth-child(3) {
+  animation-delay: 0.6s;
+}
+
+@keyframes bounce {
+
+  0%,
+  80%,
+  100% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+
+  40% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+
+.rescan-button[disabled],
+.ant-btn[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* New countdown indicator styles */
+.countdown-circle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--secondary);
+  color: white;
+  font-weight: bold;
+  font-size: 20px;
+  margin: 10px auto 0;
+  animation: pulse-countdown 1s infinite alternate;
+}
+
+@keyframes pulse-countdown {
+  from {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(var(--secondary-rgb, 24, 144, 255), 0.7);
+  }
+
+  to {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 10px rgba(var(--secondary-rgb, 24, 144, 255), 0);
+  }
+}
+
+/* Enhance success alert styles */
+.qr-scanner-container .ant-alert-success {
+  border: none;
+  background-color: rgba(82, 196, 26, 0.15);
+  border-radius: 8px;
+}
+
+.qr-scanner-container .ant-alert-success .ant-alert-message {
+  color: #52c41a;
+  font-weight: bold;
+}
+
+.qr-scanner-container .ant-alert-success .ant-alert-description {
+  color: var(--text-color);
+}
+
+/* Style for the loading overlay with success state */
+.qr-loading-overlay.success {
+  background-color: rgba(82, 196, 26, 0.8);
+}
+
+/* Add a sliding animation for the success alert */
+@keyframes slide-in {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.qr-scanner-container .ant-alert {
+  animation: slide-in 0.3s ease-out;
+}
+
+/* Enhance navigation message in loading overlay */
+.navigation-message {
+  margin-top: 15px;
+  font-size: 16px;
+  font-weight: bold;
+  color: white;
+  text-align: center;
+  background-color: rgba(0, 0, 0, 0.6);
+  padding: 10px 15px;
+  border-radius: 20px;
+  animation: pulse 1.5s infinite alternate;
+}

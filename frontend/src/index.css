@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+  --breakpoint-2xs: 320px;
+  --breakpoint-xs: 475px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-md-sm: 850px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-xl-lg: 1440px;
+  --breakpoint-2xl: 1536px;
+  --breakpoint-2xl-md: 1680px;
+  --breakpoint-2xl-lg: 1920px;
+  --breakpoint-3xl: 2560px;
+}
+
+:root {
+  --font-heading: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --bg-canvas: #f9f9f3;
+  --bg-surface: #ffffff;
+  --bg-subtle: #ecece6;
+  --border-color: #e5e5dc;
+  --text-primary: #2c2c2c;
+  --text-secondary: #555555;
+  --brand-primary: #ff5833;
+  --brand-hover: #de3400;
+}
+
+.dark {
+  --font-heading: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --bg-canvas: #18191c;
+  --bg-surface: #222327;
+  --bg-subtle: #2c2d33;
+  --border-color: #35363e;
+  --text-primary: #ffffff;
+  --text-secondary: #a1a1aa;
+  --brand-primary: #ff5833;
+  --brand-hover: #ff795c;
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--font-heading);
+  letter-spacing: -0.02em;
+}
+
+code, kbd, samp, pre, .font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Ambient Canvas Dot Pattern: subtle whisper texture on body & canvas */
+body, .bg-canvas-dots {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(rgba(44, 44, 44, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: 0 0;
+}
+
+body.dark,
+.dark body,
+:root.dark body,
+.dark .bg-canvas-dots,
+:root.dark .bg-canvas-dots {
+  background-image: radial-gradient(rgba(255, 88, 51, 0.045) 1px, transparent 1px);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* Neutralise Bootstrap aggressive global overrides on links and buttons */
+a {
+  text-decoration: none !important;
+  color: inherit;
+}
+
+a:hover {
+  text-decoration: none !important;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* Clean Ant Design Overrides (No !important bloat) */
+.ant-table-thead > tr > th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+@keyframes slideProgress {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}

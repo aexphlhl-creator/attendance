@@ -1,0 +1,33 @@
+node_modules/
+node_modules
+
+# Environment & Secrets
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+!.env.sample
+
+# Credentials & Keys
+*.pem
+*.key
+*.cert
+*.crt
+*serviceAccount*.json
+*firebase-adminsdk*.json
+*credential*.json
+
+# Logs
+logs/
+**/logs/
+*.log
+
+# Local scripts and scratchpads
+scripts/local/
+scratch/
+**/scratch/
+scripts/audit-*
+.security-audit-cache.json
+*.audit.json
+security-audit-report*
