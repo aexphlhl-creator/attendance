@@ -764,7 +764,7 @@ exports.getLecturers = async (req, res) => {
     const department = await resolveAdminDepartment(req);
     const { search, unit, status } = req.query;
 
-    const query = { role: 'lecturer', department: department._id };
+    const query = { role: 'lecturer' };
 
     if (search && search.trim()) {
       const term = search.trim();
@@ -813,10 +813,13 @@ exports.getLecturers = async (req, res) => {
 exports.createLecturer = async (req, res) => {
   try {
     const department = await resolveAdminDepartment(req);
-    const { firstName, lastName, email, temporaryPassword, emailLoginDetails } = req.body;
+    const { name, firstName: rawFirst, lastName: rawLast, email, temporaryPassword, emailLoginDetails } = req.body;
+    const nameParts = (name || '').trim().split(/\s+/).filter(Boolean);
+    const firstName = (rawFirst || nameParts[0] || '').trim();
+    const lastName = (rawLast || nameParts.slice(1).join(' ') || firstName).trim();
 
-    if (!firstName || !lastName || !email) {
-      return res.status(400).json({ success: false, message: 'First name, last name, and email are required' });
+    if (!firstName || !email) {
+      return res.status(400).json({ success: false, message: 'Vui lòng nhập tên và email của giảng viên' });
     }
 
     const existing = await User.findOne({ email: email.toLowerCase() });
@@ -870,9 +873,9 @@ exports.updateLecturer = async (req, res) => {
     const { id } = req.params;
     const { firstName, lastName, email, assignedUnits, isActive } = req.body;
 
-    const lecturer = await User.findOne({ _id: id, role: 'lecturer', department: department._id });
+    const lecturer = await User.findOne({ _id: id, role: 'lecturer' });
     if (!lecturer) {
-      return res.status(404).json({ success: false, message: 'Lecturer not found in your department' });
+      return res.status(404).json({ success: false, message: 'Không tìm thấy giảng viên' });
     }
 
     if (firstName) lecturer.firstName = firstName;
@@ -894,9 +897,9 @@ exports.deleteLecturer = async (req, res) => {
     const department = await resolveAdminDepartment(req);
     const { id } = req.params;
 
-    const lecturer = await User.findOneAndDelete({ _id: id, role: 'lecturer', department: department._id });
+    const lecturer = await User.findOneAndDelete({ _id: id, role: 'lecturer' });
     if (!lecturer) {
-      return res.status(404).json({ success: false, message: 'Lecturer not found in your department' });
+      return res.status(404).json({ success: false, message: 'Không tìm thấy giảng viên' });
     }
 
     // Clean up unit lecturer assignments
@@ -920,9 +923,9 @@ exports.assignLecturerUnit = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Unit ID is required' });
     }
 
-    const lecturer = await User.findOne({ _id: id, role: 'lecturer', department: department._id });
+    const lecturer = await User.findOne({ _id: id, role: 'lecturer' });
     if (!lecturer) {
-      return res.status(404).json({ success: false, message: 'Lecturer not found in your department' });
+      return res.status(404).json({ success: false, message: 'Không tìm thấy giảng viên' });
     }
 
     await User.findByIdAndUpdate(id, { $addToSet: { assignedUnits: unitId } });
@@ -941,9 +944,9 @@ exports.unassignLecturerUnit = async (req, res) => {
     const department = await resolveAdminDepartment(req);
     const { id, unitId } = req.params;
 
-    const lecturer = await User.findOne({ _id: id, role: 'lecturer', department: department._id });
+    const lecturer = await User.findOne({ _id: id, role: 'lecturer' });
     if (!lecturer) {
-      return res.status(404).json({ success: false, message: 'Lecturer not found in your department' });
+      return res.status(404).json({ success: false, message: 'Không tìm thấy giảng viên' });
     }
 
     await User.findByIdAndUpdate(id, { $pull: { assignedUnits: unitId } });

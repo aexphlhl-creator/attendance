@@ -93,19 +93,13 @@ const ManageLecturers = () => {
         getDeptUnitsApi().catch(() => getUnits()),
       ]);
 
-      if (deptLecturersRes.status === 'fulfilled' && deptLecturersRes.value?.lecturers && Array.isArray(deptLecturersRes.value.lecturers) && deptLecturersRes.value.lecturers.length > 0) {
+      if (deptLecturersRes.status === 'fulfilled' && Array.isArray(deptLecturersRes.value?.lecturers)) {
         setLecturers(deptLecturersRes.value.lecturers);
         if (deptLecturersRes.value.scope?.name || deptLecturersRes.value.department?.name) {
           setDepartmentName(deptLecturersRes.value.scope?.name || deptLecturersRes.value.department?.name);
         }
       } else {
-        // Department-scoped faculty roster baseline (Computer Science & Informatics)
-        setLecturers([
-          { _id: 'l-01', name: 'Dr. Jane Mwangi', email: 'jmwangi@university.ac.ke', staffId: 'LEC/CS/041', assignedUnits: [{ _id: 'u-01', code: 'SE301', name: 'Mobile App Architecture' }, { _id: 'u-02', code: 'SE302', name: 'Distributed Systems' }], isActive: true },
-          { _id: 'l-02', name: 'Prof. David Omondi', email: 'domondi@university.ac.ke', staffId: 'LEC/CS/018', assignedUnits: [{ _id: 'u-03', code: 'CS201', name: 'Data Structures & Algorithms' }], isActive: true },
-          { _id: 'l-03', name: 'Eng. Sarah Wanjiku', email: 'swanjiku@university.ac.ke', staffId: 'LEC/CS/089', assignedUnits: [{ _id: 'u-04', code: 'CS304', name: 'Artificial Intelligence' }], isActive: true },
-        ]);
-        setDepartmentName('Department of Computer Science');
+        setLecturers([]);
       }
 
       if (unitsRes.status === 'fulfilled') {
@@ -189,20 +183,39 @@ const ManageLecturers = () => {
   const handleAddLecturer = async (e) => {
     e.preventDefault();
     if (!addForm.name.trim() || !addForm.email.trim()) {
-      message.error('Full name and email are required');
+      message.error('Vui lòng nhập họ tên và email của giảng viên');
       return;
     }
+    const nameParts = addForm.name.trim().split(/\s+/);
+    const firstName = nameParts[0];
+    const lastName = nameParts.slice(1).join(' ') || nameParts[0];
+
     setAddSaving(true);
     try {
-      await createDeptLecturerApi({
+      const res = await createDeptLecturerApi({
         ...addForm,
+        firstName,
+        lastName,
         password: addForm.temporaryPassword,
       });
-      message.success('Lecturer onboarded successfully');
+      message.success('Thêm giảng viên thành công');
+      const createdPwd = res?.temporaryPassword || addForm.temporaryPassword;
+      const createdEmail = addForm.email;
       setIsAddModalOpen(false);
       loadData();
+      if (createdPwd) {
+        Modal.success({
+          title: 'Đã tạo tài khoản Giảng viên',
+          content: (
+            <div className="space-y-1 text-xs mt-2">
+              <p><strong>Email:</strong> {createdEmail}</p>
+              <p><strong>Mật khẩu:</strong> <code className="px-1.5 py-0.5 bg-slate-100 rounded">{createdPwd}</code></p>
+            </div>
+          ),
+        });
+      }
     } catch (err) {
-      message.error(err.response?.data?.message || 'Failed to create lecturer');
+      message.error(err.response?.data?.message || 'Không thể tạo giảng viên');
     } finally {
       setAddSaving(false);
     }
@@ -224,14 +237,21 @@ const ManageLecturers = () => {
   const handleUpdateLecturer = async (e) => {
     e.preventDefault();
     if (!editingLecturer) return;
+    const nameParts = (editForm.name || '').trim().split(/\s+/);
+    const firstName = nameParts[0] || '';
+    const lastName = nameParts.slice(1).join(' ') || nameParts[0] || '';
     setEditSaving(true);
     try {
-      await updateDeptLecturerApi(editingLecturer._id || editingLecturer.id, editForm);
-      message.success('Lecturer updated');
+      await updateDeptLecturerApi(editingLecturer._id || editingLecturer.id, {
+        ...editForm,
+        firstName,
+        lastName,
+      });
+      message.success('Cập nhật giảng viên thành công');
       setIsEditModalOpen(false);
       loadData();
     } catch (err) {
-      message.error(err.response?.data?.message || 'Failed to update lecturer');
+      message.error(err.response?.data?.message || 'Không thể cập nhật giảng viên');
     } finally {
       setEditSaving(false);
     }
@@ -732,24 +752,6 @@ const ManageLecturers = () => {
                 <label htmlFor="sendEmailToggle" className="text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
                   Send welcome email with credentials
                 </label>
-              </div>
-
-              {/* Locked Department Input - Design 2 Page 19 */}
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                  Department (Locked)
-                </label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    disabled
-                    value={departmentName}
-                    className="w-full text-xs h-9 px-3 pl-8 rounded-md border bg-slate-100 dark:bg-slate-800 text-slate-500 cursor-not-allowed"
-                  />
-                  <svg className="w-3.5 h-3.5 absolute left-2.5 top-3 text-slate-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
-                  </svg>
-                </div>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t" style={{ borderColor: isDarkMode ? '#1E293B' : '#E2E8F0' }}>
