@@ -142,7 +142,7 @@ app.use(cors({
   },
   credentials: true, // IMPORTANT: Allow cookies
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization", "X-XSRF-TOKEN", "X-CSRF-TOKEN"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-XSRF-TOKEN", "X-CSRF-TOKEN", "Cache-Control", "Pragma"],
   exposedHeaders: ["X-Token-Refresh-Suggested"]
 }));
 

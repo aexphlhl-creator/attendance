@@ -19,8 +19,6 @@ api.interceptors.request.use(
         }
         // Bust browser and intermediate caches on GET requests
         if (config.method === 'get') {
-            config.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
-            config.headers['Pragma'] = 'no-cache';
             config.params = { ...config.params, _t: Date.now() };
         }
         return config;
