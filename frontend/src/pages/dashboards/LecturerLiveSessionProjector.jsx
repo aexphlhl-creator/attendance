@@ -4,6 +4,7 @@ import { getLiveSessionQrToken, endLiveSession } from '../../services/api';
 import QRCode from 'qrcode';
 import { message, Modal } from 'antd';
 import { ThemeContext } from '../../context/ThemeContext';
+import { AuthContext } from '../../context/AuthContext';
 
 /**
  * QRollCall Lecturer Live Session Projector
@@ -17,6 +18,9 @@ const LecturerLiveSessionProjector = () => {
   const { id: sessionId } = useParams();
   const navigate = useNavigate();
   const { isDarkMode, getCardStyle, getSubtleStyle } = useContext(ThemeContext);
+  const { user } = useContext(AuthContext) || {};
+  const isAdminUser = ['admin', 'super_admin', 'department_admin'].includes(user?.role);
+  const backRoute = isAdminUser ? '/admin/sessions' : '/lecturer-dashboard';
 
   const [sessionData, setSessionData] = useState({
     unitCode: 'SE301',
@@ -146,7 +150,7 @@ const LecturerLiveSessionProjector = () => {
         try {
           await endLiveSession(sessionId);
           message.success('Session ended and absent records marked successfully.');
-          navigate('/lecturer-dashboard');
+          navigate(backRoute);
         } catch (err) {
           console.error('Error ending session:', err);
           message.error(err.response?.data?.message || 'Failed to end session');
@@ -171,7 +175,7 @@ const LecturerLiveSessionProjector = () => {
       <div className="w-full flex items-center justify-between mb-4">
         <button
           type="button"
-          onClick={() => navigate('/lecturer-dashboard')}
+          onClick={() => navigate(backRoute)}
           className="h-9 px-3.5 rounded-md border text-xs font-medium cursor-pointer transition-colors flex items-center gap-1.5"
           style={getSubtleStyle()}
         >
