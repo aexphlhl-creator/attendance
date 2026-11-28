@@ -272,9 +272,10 @@ exports.getStudents = async (req, res) => {
 exports.createStudent = async (req, res) => {
   try {
     const department = await resolveAdminDepartment(req);
-    const { firstName, lastName, email, regNo, course, year, semester, password } = req.body;
+    const { firstName, lastName, email, regNo, course, courseId, year, semester, password } = req.body;
+    const resolvedCourse = course || courseId;
 
-    if (!firstName || !lastName || !email || !regNo || !course) {
+    if (!firstName || !lastName || !email || !regNo || !resolvedCourse) {
       return res.status(400).json({ success: false, message: 'First name, last name, email, reg number, and course are required' });
     }
 
@@ -300,7 +301,7 @@ exports.createStudent = async (req, res) => {
       regNo: regNo.toUpperCase(),
       password: hashedPassword,
       department: department._id,
-      course,
+      course: resolvedCourse,
       year: parseInt(year, 10) || 1,
       semester: parseInt(semester, 10) || 1,
       isActive: true,

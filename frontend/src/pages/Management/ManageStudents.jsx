@@ -199,6 +199,7 @@ const ManageStudents = () => {
     try {
       const payload = {
         ...addForm,
+        course: addForm.courseId,
         regNo: addForm.regNo.trim().toUpperCase(),
         year: Number(addForm.year),
         semester: Number(addForm.semester),
