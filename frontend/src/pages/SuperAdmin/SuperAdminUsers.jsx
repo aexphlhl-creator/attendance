@@ -58,26 +58,32 @@ const SuperAdminUsers = () => {
   const [editForm] = Form.useForm();
   const [passwordForm] = Form.useForm();
 
-  // Load all users, departments, courses
+  // Load all users & courses
   const loadData = async () => {
     try {
       setLoading(true);
-      const [usersRes, deptsRes, coursesRes] = await Promise.all([
+      const [usersRes, coursesRes] = await Promise.allSettled([
         getAllUsers(),
-        getDepartments(),
         getAllCourses()
       ]);
 
-      const fetchedUsers = usersRes?.users || (Array.isArray(usersRes) ? usersRes : []);
-      const fetchedDepts = deptsRes?.departments || (Array.isArray(deptsRes) ? deptsRes : []);
-      const fetchedCourses = coursesRes?.courses || (Array.isArray(coursesRes) ? coursesRes : []);
+      if (usersRes.status === 'fulfilled') {
+        const fetchedUsers = usersRes.value?.users || (Array.isArray(usersRes.value) ? usersRes.value : []);
+        setUsers(fetchedUsers);
+      } else {
+        console.warn('Failed to load users:', usersRes.reason);
+        message.error(usersRes.reason?.response?.data?.message || 'Không thể tải danh sách người dùng');
+        setUsers([]);
+      }
 
-      setUsers(fetchedUsers);
-      setDepartments(fetchedDepts);
-      setCourses(fetchedCourses);
+      if (coursesRes.status === 'fulfilled') {
+        const fetchedCourses = coursesRes.value?.courses || (Array.isArray(coursesRes.value) ? coursesRes.value : []);
+        setCourses(fetchedCourses);
+      }
+      setDepartments([]);
     } catch (err) {
       console.warn('Failed to load users:', err);
-      message.error('Failed to load university directory');
+      message.error('Không thể tải danh sách người dùng');
     } finally {
       setLoading(false);
     }
@@ -96,19 +102,20 @@ const SuperAdminUsers = () => {
       const query = searchQuery.toLowerCase().trim();
 
       const matchesSearch = !query || fullName.includes(query) || email.includes(query) || regNo.includes(query);
-      const matchesRole = roleFilter === 'all' || u.role === roleFilter;
-
-      const userDeptId = u.department?._id || u.department?.id || u.department;
-      const matchesDept = deptFilter === 'all' || String(userDeptId) === String(deptFilter);
+      const matchesRole =
+        roleFilter === 'all' ||
+        (roleFilter === 'admin'
+          ? ['admin', 'super_admin', 'department_admin'].includes(u.role)
+          : u.role === roleFilter);
 
       const matchesStatus =
         statusFilter === 'all' ||
         (statusFilter === 'active' && u.isActive !== false) ||
         (statusFilter === 'inactive' && u.isActive === false);
 
-      return matchesSearch && matchesRole && matchesDept && matchesStatus;
+      return matchesSearch && matchesRole && matchesStatus;
     });
-  }, [users, searchQuery, roleFilter, deptFilter, statusFilter]);
+  }, [users, searchQuery, roleFilter, statusFilter]);
 
   // Handle Create User
   const handleCreateUser = async (values) => {
@@ -365,11 +372,10 @@ const SuperAdminUsers = () => {
         style={getSubtleStyle()}
       >
         {[
-          { key: 'all', label: 'All roles' },
-          { key: 'student', label: 'Students' },
-          { key: 'lecturer', label: 'Lecturers' },
-          { key: 'department_admin', label: 'Dept admins' },
-          { key: 'super_admin', label: 'Super admins' },
+          { key: 'all', label: 'Tất cả vai trò' },
+          { key: 'student', label: 'Học viên' },
+          { key: 'lecturer', label: 'Giảng viên' },
+          { key: 'admin', label: 'Quản trị viên' },
         ].map((tab) => {
           const isActive = roleFilter === tab.key;
           return (
@@ -413,21 +419,6 @@ const SuperAdminUsers = () => {
         </div>
 
         <div className="flex items-center gap-2.5 w-full md:w-auto flex-wrap justify-end">
-          {/* Department Filter */}
-          <select
-            value={deptFilter}
-            onChange={(e) => setDeptFilter(e.target.value)}
-            className="h-9 px-3 rounded-md border text-xs font-medium cursor-pointer shadow-none focus:outline-hidden"
-            style={getInputStyle()}
-          >
-            <option value="all">All departments</option>
-            {departments.map((d) => (
-              <option key={d._id || d.id} value={d._id || d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-
           {/* Status Filter */}
           <select
             value={statusFilter}

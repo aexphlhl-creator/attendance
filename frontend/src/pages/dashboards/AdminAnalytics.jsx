@@ -51,36 +51,28 @@ const AdminAnalytics = () => {
 
   const [loading, setLoading] = useState(true);
   const [courses, setCourses] = useState([]);
-  const [departmentName, setDepartmentName] = useState('Department of Computer Science');
+  const [departmentName, setDepartmentName] = useState('Robusta');
 
-  // Filters - Design 2 Page 6
+  // Filters
   const [selectedCourseId, setSelectedCourseId] = useState('');
-  const [selectedYear, setSelectedYear] = useState('all');
-  const [selectedSemester, setSelectedSemester] = useState('all');
   const [selectedUnitId, setSelectedUnitId] = useState('all');
   const [viewMode, setViewMode] = useState('weekly'); // 'weekly' | 'daily'
   const [selectedWeek, setSelectedWeek] = useState('all');
   const [chartType, setChartType] = useState('bar'); // 'bar' | 'line'
 
-  // Analytics payload
+  // Analytics payload (real data only, starts empty)
   const [analyticsData, setAnalyticsData] = useState({
-    courseName: 'Bachelor of Science in Software Engineering',
-    courseCode: 'BSc SE',
-    overallRate: 86.4,
-    totalPresent: 1240,
-    totalExpected: 1435,
+    courseName: 'Tất cả khóa học',
+    courseCode: '',
+    overallRate: 0,
+    totalPresent: 0,
+    totalExpected: 0,
     timeline: {
-      labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8'],
-      present: [160, 155, 148, 162, 158, 150, 154, 153],
-      rates: [92, 89, 85, 93, 90, 86, 88, 87],
+      labels: [],
+      present: [],
+      rates: [],
     },
-    rankedUnits: [
-      { id: '1', code: 'SE301', name: 'Mobile and Web Architecture', attendanceRate: 92 },
-      { id: '2', code: 'SE302', name: 'Distributed Systems & Cloud Computing', attendanceRate: 88 },
-      { id: '3', code: 'SE303', name: 'Software Verification & QA', attendanceRate: 84 },
-      { id: '4', code: 'SE304', name: 'Human Computer Interaction', attendanceRate: 79 },
-      { id: '5', code: 'SE305', name: 'Database Systems Architecture', attendanceRate: 71 },
-    ],
+    rankedUnits: [],
   });
 
   // Export State
@@ -120,18 +112,39 @@ const AdminAnalytics = () => {
     try {
       const res = await getDeptAnalyticsApi({
         courseId: selectedCourseId || undefined,
-        year: selectedYear !== 'all' ? selectedYear : undefined,
-        semester: selectedSemester !== 'all' ? selectedSemester : undefined,
         unitId: selectedUnitId !== 'all' ? selectedUnitId : undefined,
+        view: viewMode,
       }).catch(() => null);
 
-      if (res && res.analytics) {
+      if (res?.analytics) {
         setAnalyticsData(res.analytics);
+      } else if (res?.summary) {
+        const trends = Array.isArray(res.trends) ? res.trends : [];
+        const units = Array.isArray(res.rankedUnits) ? res.rankedUnits : [];
+        const active = courses.find((c) => (c._id || c.id) === selectedCourseId);
+        setAnalyticsData({
+          courseName: active?.name || 'Tất cả khóa học',
+          courseCode: active?.code || '',
+          overallRate: res.summary.attendanceRate ?? 0,
+          totalPresent: res.summary.totalPresent ?? 0,
+          totalExpected: res.summary.totalPossible ?? 0,
+          timeline: {
+            labels: trends.map((t) => t.period),
+            present: trends.map((t) => t.present),
+            rates: trends.map((t) => t.rate),
+          },
+          rankedUnits: units.map((u) => ({
+            id: u.id || u._id,
+            code: u.code,
+            name: u.name,
+            attendanceRate: u.rate ?? u.attendanceRate ?? 0,
+          })),
+        });
       }
     } catch (err) {
-      console.warn('Analytics API call fallback:', err);
+      console.warn('Analytics API error:', err);
     }
-  }, [selectedCourseId, selectedYear, selectedSemester, selectedUnitId]);
+  }, [selectedCourseId, selectedUnitId, viewMode, courses]);
 
   useEffect(() => {
     fetchAnalytics();
@@ -142,22 +155,18 @@ const AdminAnalytics = () => {
     if (courses.length > 0) {
       setSelectedCourseId(courses[0]._id || courses[0].id);
     }
-    setSelectedYear('all');
-    setSelectedSemester('all');
     setSelectedUnitId('all');
     setViewMode('weekly');
     setSelectedWeek('all');
   };
 
-  // Export Handler (PDF or CSV) - Design 2 Page 6
+  // Export Handler (PDF or CSV)
   const handleExport = async (format) => {
     setExporting(true);
     const hide = message.loading(`Generating ${format.toUpperCase()} report...`, 0);
     try {
       const blob = await exportDeptAnalyticsApi(format, {
         courseId: selectedCourseId,
-        year: selectedYear !== 'all' ? selectedYear : undefined,
-        semester: selectedSemester !== 'all' ? selectedSemester : undefined,
       });
       hide();
       const url = window.URL.createObjectURL(new Blob([blob]));
@@ -333,32 +342,6 @@ const AdminAnalytics = () => {
             ))}
           </select>
 
-          {/* Year Dropdown */}
-          <select
-            value={selectedYear}
-            onChange={(e) => setSelectedYear(e.target.value)}
-            className="h-9 text-xs px-3 rounded-md border cursor-pointer focus:outline-hidden"
-            style={getInputStyle()}
-          >
-            <option value="all">All Years</option>
-            <option value="1">Year 1</option>
-            <option value="2">Year 2</option>
-            <option value="3">Year 3</option>
-            <option value="4">Year 4</option>
-          </select>
-
-          {/* Semester Dropdown */}
-          <select
-            value={selectedSemester}
-            onChange={(e) => setSelectedSemester(e.target.value)}
-            className="h-9 text-xs px-3 rounded-md border cursor-pointer focus:outline-hidden"
-            style={getInputStyle()}
-          >
-            <option value="all">All Semesters</option>
-            <option value="1">Sem 1</option>
-            <option value="2">Sem 2</option>
-          </select>
-
           {/* Unit Dropdown */}
           <select
             value={selectedUnitId}
@@ -366,7 +349,7 @@ const AdminAnalytics = () => {
             className="h-9 text-xs px-3 rounded-md border cursor-pointer focus:outline-hidden"
             style={getInputStyle()}
           >
-            <option value="all">All Units</option>
+            <option value="all">Tất cả học phần</option>
             {analyticsData.rankedUnits?.map((u) => (
               <option key={u.id} value={u.id}>
                 {u.code} · {u.name}

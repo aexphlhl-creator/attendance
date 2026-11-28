@@ -1058,7 +1058,9 @@ exports.getAnalytics = async (req, res) => {
     const department = await resolveAdminDepartment(req);
     const { courseId, unitId, view = 'weekly' } = req.query;
 
-    const deptCourses = await Course.find({ department: department._id }).populate('units').lean();
+    const isGlobalAdmin = ['super_admin', 'admin'].includes(req.user?.role) || req.user?.isSuperAdmin;
+    const courseQuery = isGlobalAdmin ? {} : { department: department._id };
+    const deptCourses = await Course.find(courseQuery).populate('units').lean();
     const deptCourseIds = deptCourses.map(c => c._id);
 
     // Target units

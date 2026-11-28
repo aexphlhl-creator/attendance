@@ -112,21 +112,11 @@ const ManageStudents = () => {
       ]);
 
       let loadedStudents = [];
-      if (deptStudentsRes.status === 'fulfilled' && deptStudentsRes.value?.students && Array.isArray(deptStudentsRes.value.students) && deptStudentsRes.value.students.length > 0) {
+      if (deptStudentsRes.status === 'fulfilled' && deptStudentsRes.value?.students && Array.isArray(deptStudentsRes.value.students)) {
         loadedStudents = deptStudentsRes.value.students;
         if (deptStudentsRes.value.scope?.name || deptStudentsRes.value.department?.name) {
           setDepartmentName(deptStudentsRes.value.scope?.name || deptStudentsRes.value.department?.name);
         }
-      } else {
-        // Department-scoped student baseline (School of Computing & Informatics)
-        loadedStudents = [
-          { id: 'st-01', firstName: 'Brian', lastName: 'Kiprono', email: 'brian@student.ac.ke', regNo: 'SCT211-0012/2023', course: { name: 'BSc Computer Science', code: 'BSCS' }, year: 3, semester: 1, attendanceRate: 91, isActive: true },
-          { id: 'st-02', firstName: 'Grace', lastName: 'Achieng', email: 'grace@student.ac.ke', regNo: 'SCT211-0034/2023', course: { name: 'BSc Software Engineering', code: 'BSc SE' }, year: 3, semester: 1, attendanceRate: 88, isActive: true },
-          { id: 'st-03', firstName: 'David', lastName: 'Mwangi', email: 'david@student.ac.ke', regNo: 'SCT211-0056/2023', course: { name: 'BSc Computer Science', code: 'BSCS' }, year: 3, semester: 1, attendanceRate: 68, isActive: true },
-          { id: 'st-04', firstName: 'Faith', lastName: 'Wanjiku', email: 'faith@student.ac.ke', regNo: 'SCT211-0078/2023', course: { name: 'BSc Information Technology', code: 'BSc IT' }, year: 2, semester: 2, attendanceRate: 84, isActive: true },
-          { id: 'st-05', firstName: 'Mercy', lastName: 'Chebet', email: 'mercy@student.ac.ke', regNo: 'SCT211-0112/2023', course: { name: 'BSc Software Engineering', code: 'BSc SE' }, year: 3, semester: 1, attendanceRate: 95, isActive: true },
-        ];
-        setDepartmentName('Department of Computer Science');
       }
 
       setStudents(loadedStudents);

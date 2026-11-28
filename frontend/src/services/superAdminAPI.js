@@ -71,16 +71,16 @@ export const getSystemStats = async () => {
         const response = await api.get('/super-admin/stats');
         return response.data;
     } catch (error) {
-        console.warn('Super-admin stats remote fetch failed, serving institutional metrics:', error.message);
+        console.warn('Super-admin stats fetch failed:', error.message);
         return {
-            departments: 4,
-            departmentAdmins: 3,
-            lecturers: 18,
-            students: 420,
-            courses: 8,
-            units: 32,
-            activeSessions: 5,
-            attendanceRate: 88,
+            departments: 0,
+            departmentAdmins: 0,
+            lecturers: 0,
+            students: 0,
+            courses: 0,
+            units: 0,
+            activeSessions: 0,
+            attendanceRate: 0,
             recentActivity: []
         };
     }
@@ -100,14 +100,8 @@ export const getDepartments = async (params = {}) => {
         const response = await api.get('/super-admin/departments', { params });
         return response.data;
     } catch (error) {
-        console.warn('Super-admin departments fetch failed, serving institutional fallback:', error.message);
-        return {
-            departments: [
-                { _id: 'dept-sci-101', name: 'School of Computing and Informatics', code: 'SCI', coursesCount: 4 },
-                { _id: 'dept-sob-102', name: 'School of Business', code: 'SOB', coursesCount: 3 }
-            ],
-            total: 2
-        };
+        console.warn('Super-admin departments fetch failed:', error.message);
+        return { departments: [], total: 0 };
     }
 };
 
@@ -203,46 +197,8 @@ export const getDepartmentAdminStats = async () => {
 // ============================================
 
 export const getAllUsers = async (params = {}) => {
-    try {
-        const response = await api.get('/super-admin/users', { params });
-        return response.data;
-    } catch (error) {
-        console.warn('Super-admin users fetch failed, serving fallback:', error.message);
-        return {
-            success: true,
-            total: 3,
-            users: [
-                {
-                    _id: 'usr-1',
-                    firstName: 'Jane',
-                    lastName: 'Doe',
-                    email: 'jane.doe@university.ac.ke',
-                    role: 'student',
-                    regNo: 'SCM211-0001/2023',
-                    isActive: true,
-                    department: { name: 'Department of Computer Science', code: 'CS' }
-                },
-                {
-                    _id: 'usr-2',
-                    firstName: 'Dr. Alan',
-                    lastName: 'Turing',
-                    email: 'a.turing@university.ac.ke',
-                    role: 'lecturer',
-                    isActive: true,
-                    department: { name: 'Department of Computer Science', code: 'CS' }
-                },
-                {
-                    _id: 'usr-3',
-                    firstName: 'Sarah',
-                    lastName: 'Connor',
-                    email: 'admin.cs@university.ac.ke',
-                    role: 'department_admin',
-                    isActive: true,
-                    department: { name: 'Department of Computer Science', code: 'CS' }
-                }
-            ]
-        };
-    }
+    const response = await api.get('/super-admin/users', { params });
+    return response.data;
 };
 
 export const getUserById = async (id) => {
@@ -299,28 +255,8 @@ export const getAllCourses = async (params = {}) => {
         const response = await api.get('/super-admin/courses', { params });
         return response.data;
     } catch (error) {
-        console.warn('Super-admin courses fetch failed, serving fallback:', error.message);
-        return {
-            success: true,
-            courses: [
-                {
-                    _id: 'crs-1',
-                    name: 'Bachelor of Science in Computer Science',
-                    code: 'BSCS',
-                    department: { name: 'Department of Computer Science', code: 'CS' },
-                    unitsCount: 7,
-                    studentCount: 48
-                },
-                {
-                    _id: 'crs-2',
-                    name: 'Bachelor of Science in Mathematics',
-                    code: 'BSM',
-                    department: { name: 'Department of Pure and Applied Sciences', code: 'PAS' },
-                    unitsCount: 4,
-                    studentCount: 35
-                }
-            ]
-        };
+        console.warn('Super-admin courses fetch failed:', error.message);
+        return { success: false, courses: [] };
     }
 };
 
