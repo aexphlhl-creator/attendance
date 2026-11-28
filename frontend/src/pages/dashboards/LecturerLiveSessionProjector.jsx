@@ -18,8 +18,16 @@ const LecturerLiveSessionProjector = () => {
   const { id: sessionId } = useParams();
   const navigate = useNavigate();
   const { isDarkMode, getCardStyle, getSubtleStyle } = useContext(ThemeContext);
-  const { user } = useContext(AuthContext) || {};
-  const isAdminUser = ['admin', 'super_admin', 'department_admin'].includes(user?.role);
+  const { userRole } = useContext(AuthContext) || {};
+  let resolvedRole = userRole;
+  if (!resolvedRole) {
+    try {
+      resolvedRole = JSON.parse(localStorage.getItem('userData') || '{}')?.role;
+    } catch {
+      resolvedRole = null;
+    }
+  }
+  const isAdminUser = ['admin', 'super_admin', 'department_admin'].includes(resolvedRole);
   const backRoute = isAdminUser ? '/admin/sessions' : '/lecturer-dashboard';
 
   const [sessionData, setSessionData] = useState({
